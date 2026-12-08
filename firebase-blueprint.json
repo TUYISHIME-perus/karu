@@ -1,0 +1,298 @@
+{
+  "entities": {
+    "PublicSiteOverview": {
+      "title": "PublicSiteOverview",
+      "description": "Published GS Karuganda public website configuration, announcements, tuition overview, school contacts, academic classes/combinations, and campus gallery index visible to all visitors.",
+      "type": "object",
+      "properties": {
+        "schoolName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "description": "Official school name."
+        },
+        "motto": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 240,
+          "description": "Official school motto."
+        },
+        "location": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160,
+          "description": "School campus location."
+        },
+        "stats": {
+          "type": "object",
+          "description": "Public homepage key school metrics."
+        },
+        "homeMediaMeta": {
+          "type": "object",
+          "description": "References to permanent public_media documents and external photo link settings."
+        },
+        "galleryItems": {
+          "type": "array",
+          "description": "Ordered metadata list (max 40) of campus gallery photos referencing public_media documents."
+        },
+        "announcements": {
+          "type": "array",
+          "description": "Published school announcements visible to web visitors (max 40)."
+        },
+        "tuitionOverview": {
+          "type": "array",
+          "description": "Published term tuition overview items (max 25)."
+        },
+        "contacts": {
+          "type": "object",
+          "description": "Publicly posted campus office hours, phone, email, and department contacts."
+        },
+        "classes": {
+          "type": "array",
+          "description": "Public academic classes offered for admissions and portal views (max 60)."
+        },
+        "combinations": {
+          "type": "array",
+          "description": "Public upper secondary combinations (max 30)."
+        },
+        "updatedByUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Firebase UID of the verified administrator who last updated public site content."
+        },
+        "updatedByEmail": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 160,
+          "description": "Verified email address of the administrator who last published."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of the latest publish."
+        }
+      },
+      "required": [
+        "schoolName",
+        "motto",
+        "location",
+        "stats",
+        "homeMediaMeta",
+        "galleryItems",
+        "announcements",
+        "tuitionOverview",
+        "contacts",
+        "classes",
+        "combinations",
+        "updatedByUid",
+        "updatedByEmail",
+        "updatedAt"
+      ]
+    },
+    "PublicMediaAsset": {
+      "title": "PublicMediaAsset",
+      "description": "Permanent compressed image asset (school logo, hero, campus showcase, or gallery photo) published by Admin and visible to all visitors.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Unique media asset identifier matching document ID."
+        },
+        "kind": {
+          "type": "string",
+          "enum": ["logo", "hero", "primary", "humanities", "library", "gallery"],
+          "maxLength": 32,
+          "description": "Slot or gallery type for this media asset."
+        },
+        "title": {
+          "type": "string",
+          "maxLength": 180,
+          "description": "Title or label for the image."
+        },
+        "caption": {
+          "type": "string",
+          "maxLength": 400,
+          "description": "Optional caption displayed to visitors."
+        },
+        "dataUrl": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 850000,
+          "description": "Compressed image data URL or HTTPS URL, capped safely under Firestore 1 MiB limit."
+        },
+        "visibleToVisitors": {
+          "type": "boolean",
+          "description": "Whether public visitors can view this media asset."
+        },
+        "uploadedByUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Firebase UID of the verified administrator who uploaded this asset."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when asset was created or updated."
+        }
+      },
+      "required": [
+        "id",
+        "kind",
+        "title",
+        "caption",
+        "dataUrl",
+        "visibleToVisitors",
+        "uploadedByUid",
+        "updatedAt"
+      ]
+    },
+    "AdminUser": {
+      "title": "AdminUser",
+      "description": "Explicitly authorized administrator record for RBAC elevation.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Firebase Auth UID of the administrator."
+        },
+        "email": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 160,
+          "description": "Verified administrator email."
+        },
+        "grantedByUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Firebase UID of the admin who added this administrator."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when admin access was granted."
+        }
+      },
+      "required": ["uid", "email", "grantedByUid", "createdAt"]
+    },
+    "SchoolBackupVault": {
+      "title": "SchoolBackupVault",
+      "description": "Admin-only permanent cloud backup shard for student fees, payments, tuition schedules, academic records, joined friends, and chats across updates.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Backup shard identifier (fees_state, academics_state, social_state)."
+        },
+        "payloadJson": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 850000,
+          "description": "Serialized JSON state for this school vault shard, capped safely under 1 MiB."
+        },
+        "itemCount": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Total number of records stored in this shard."
+        },
+        "updatedByUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Firebase UID of the verified administrator who synced this backup."
+        },
+        "updatedByEmail": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 160,
+          "description": "Verified email address of the administrator who synced this backup."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of the latest backup sync."
+        }
+      },
+      "required": [
+        "id",
+        "payloadJson",
+        "itemCount",
+        "updatedByUid",
+        "updatedByEmail",
+        "updatedAt"
+      ]
+    },
+    "UserSocialBackup": {
+      "title": "UserSocialBackup",
+      "description": "Private user-owned permanent backup of joined friends and conversation snapshots keyed by verified Firebase UID.",
+      "type": "object",
+      "properties": {
+        "ownerUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Firebase Auth UID of the verified account owner."
+        },
+        "ownerEmail": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 160,
+          "description": "Verified email address of the account owner."
+        },
+        "friends": {
+          "type": "array",
+          "description": "Joined friends and pending friend connections (max 250)."
+        },
+        "conversationsJson": {
+          "type": "string",
+          "maxLength": 450000,
+          "description": "Serialized direct and group conversations for restoration across updates."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of the latest social backup."
+        }
+      },
+      "required": ["ownerUid", "ownerEmail", "friends", "conversationsJson", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/public_site/{siteId}": {
+      "schema": { "$ref": "#/entities/PublicSiteOverview" },
+      "description": "Public GS Karuganda website overview document ('overview') containing published settings, announcements, tuition, contacts, classes, and gallery references."
+    },
+    "/public_media/{mediaId}": {
+      "schema": { "$ref": "#/entities/PublicMediaAsset" },
+      "description": "Permanent individual media documents storing school logo, campus hero/feature images, and gallery photos."
+    },
+    "/admins/{adminUid}": {
+      "schema": { "$ref": "#/entities/AdminUser" },
+      "description": "Authorized administrator registry used for Firestore security rules RBAC checks."
+    },
+    "/school_backups/{backupId}": {
+      "schema": { "$ref": "#/entities/SchoolBackupVault" },
+      "description": "Admin-only permanent cloud backup shards keeping tuition schedules, student fees, payments, academic records, joined friends, and chats permanently across updates."
+    },
+    "/user_social_backups/{uid}": {
+      "schema": { "$ref": "#/entities/UserSocialBackup" },
+      "description": "Per-user verified cloud backup keeping joined friends and direct/group chats across updates."
+    }
+  }
+}

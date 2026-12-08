@@ -1,0 +1,348 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global Safety Net (Default Deny)
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedEmail() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isAdmin() {
+      return isVerifiedEmail() && (
+        request.auth.token.email == 'elietuyishime92@gmail.com' ||
+        request.auth.token.email == 'elietuyishime01@gmail.com' ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function isValidPublicSiteOverview(data) {
+      return data.keys().hasAll([
+          'schoolName',
+          'motto',
+          'location',
+          'stats',
+          'homeMediaMeta',
+          'galleryItems',
+          'announcements',
+          'tuitionOverview',
+          'contacts',
+          'classes',
+          'combinations',
+          'updatedByUid',
+          'updatedByEmail',
+          'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'schoolName',
+          'motto',
+          'location',
+          'stats',
+          'homeMediaMeta',
+          'galleryItems',
+          'announcements',
+          'tuitionOverview',
+          'contacts',
+          'classes',
+          'combinations',
+          'updatedByUid',
+          'updatedByEmail',
+          'updatedAt'
+        ]) &&
+        data.schoolName is string && data.schoolName.size() >= 1 && data.schoolName.size() <= 120 &&
+        data.motto is string && data.motto.size() >= 1 && data.motto.size() <= 240 &&
+        data.location is string && data.location.size() >= 1 && data.location.size() <= 160 &&
+        data.stats is map &&
+        data.stats.keys().hasAll(['enrolledStudents', 'nationalPassRate', 'educatorsCount', 'classesCount']) &&
+        data.stats.keys().hasOnly(['enrolledStudents', 'nationalPassRate', 'educatorsCount', 'classesCount']) &&
+        data.stats.enrolledStudents is int && data.stats.enrolledStudents >= 0 &&
+        data.stats.nationalPassRate is string && data.stats.nationalPassRate.size() <= 32 &&
+        data.stats.educatorsCount is int && data.stats.educatorsCount >= 0 &&
+        data.stats.classesCount is int && data.stats.classesCount >= 0 &&
+        data.homeMediaMeta is map &&
+        data.homeMediaMeta.keys().hasAll([
+          'logoMediaId',
+          'heroMediaId',
+          'primaryMediaId',
+          'humanitiesMediaId',
+          'libraryMediaId',
+          'morePhotosUrl',
+          'morePhotosLabel',
+          'galleryEnabledForVisitors'
+        ]) &&
+        data.homeMediaMeta.keys().hasOnly([
+          'logoMediaId',
+          'heroMediaId',
+          'primaryMediaId',
+          'humanitiesMediaId',
+          'libraryMediaId',
+          'morePhotosUrl',
+          'morePhotosLabel',
+          'galleryEnabledForVisitors'
+        ]) &&
+        data.homeMediaMeta.logoMediaId is string && data.homeMediaMeta.logoMediaId.size() <= 128 &&
+        data.homeMediaMeta.heroMediaId is string && data.homeMediaMeta.heroMediaId.size() <= 128 &&
+        data.homeMediaMeta.primaryMediaId is string && data.homeMediaMeta.primaryMediaId.size() <= 128 &&
+        data.homeMediaMeta.humanitiesMediaId is string && data.homeMediaMeta.humanitiesMediaId.size() <= 128 &&
+        data.homeMediaMeta.libraryMediaId is string && data.homeMediaMeta.libraryMediaId.size() <= 128 &&
+        data.homeMediaMeta.morePhotosUrl is string && data.homeMediaMeta.morePhotosUrl.size() <= 500 &&
+        data.homeMediaMeta.morePhotosLabel is string && data.homeMediaMeta.morePhotosLabel.size() <= 120 &&
+        data.homeMediaMeta.galleryEnabledForVisitors is bool &&
+        data.galleryItems is list && data.galleryItems.size() <= 40 &&
+        (data.galleryItems.size() == 0 || data.galleryItems[0] is map) &&
+        data.announcements is list && data.announcements.size() <= 40 &&
+        (data.announcements.size() == 0 || data.announcements[0] is map) &&
+        data.tuitionOverview is list && data.tuitionOverview.size() <= 25 &&
+        (data.tuitionOverview.size() == 0 || data.tuitionOverview[0] is map) &&
+        data.contacts is map &&
+        data.contacts.keys().hasAll([
+          'campusTitle',
+          'campusAddress',
+          'officeHoursWeekday',
+          'officeHoursWeekend',
+          'primaryPhone',
+          'primaryEmail',
+          'additionalContacts'
+        ]) &&
+        data.contacts.keys().hasOnly([
+          'campusTitle',
+          'campusAddress',
+          'officeHoursWeekday',
+          'officeHoursWeekend',
+          'primaryPhone',
+          'primaryEmail',
+          'additionalContacts'
+        ]) &&
+        data.contacts.campusTitle is string && data.contacts.campusTitle.size() <= 160 &&
+        data.contacts.campusAddress is string && data.contacts.campusAddress.size() <= 240 &&
+        data.contacts.officeHoursWeekday is string && data.contacts.officeHoursWeekday.size() <= 160 &&
+        data.contacts.officeHoursWeekend is string && data.contacts.officeHoursWeekend.size() <= 160 &&
+        data.contacts.primaryPhone is string && data.contacts.primaryPhone.size() <= 64 &&
+        data.contacts.primaryEmail is string && data.contacts.primaryEmail.size() <= 160 &&
+        data.contacts.additionalContacts is list && data.contacts.additionalContacts.size() <= 25 &&
+        (data.contacts.additionalContacts.size() == 0 || data.contacts.additionalContacts[0] is map) &&
+        data.classes is list && data.classes.size() <= 60 &&
+        (data.classes.size() == 0 || data.classes[0] is map) &&
+        data.combinations is list && data.combinations.size() <= 30 &&
+        (data.combinations.size() == 0 || data.combinations[0] is map) &&
+        data.updatedByUid is string && data.updatedByUid.size() <= 128 && data.updatedByUid == request.auth.uid &&
+        data.updatedByEmail is string && data.updatedByEmail.size() >= 3 && data.updatedByEmail.size() <= 160 &&
+        data.updatedAt is timestamp && data.updatedAt == request.time;
+    }
+
+    function isValidPublicMediaAsset(data, mediaId) {
+      return data.keys().hasAll([
+          'id',
+          'kind',
+          'title',
+          'caption',
+          'dataUrl',
+          'visibleToVisitors',
+          'uploadedByUid',
+          'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'id',
+          'kind',
+          'title',
+          'caption',
+          'dataUrl',
+          'visibleToVisitors',
+          'uploadedByUid',
+          'updatedAt'
+        ]) &&
+        isValidId(data.id) && data.id == mediaId &&
+        data.kind is string && data.kind.size() <= 32 &&
+        data.kind in ['logo', 'hero', 'primary', 'humanities', 'library', 'gallery'] &&
+        data.title is string && data.title.size() <= 180 &&
+        data.caption is string && data.caption.size() <= 400 &&
+        data.dataUrl is string && data.dataUrl.size() >= 1 && data.dataUrl.size() <= 850000 &&
+        data.visibleToVisitors is bool && data.visibleToVisitors == true &&
+        data.uploadedByUid is string && data.uploadedByUid.size() <= 128 && data.uploadedByUid == request.auth.uid &&
+        data.updatedAt is timestamp && data.updatedAt == request.time;
+    }
+
+    function isValidAdminUser(data, adminUid) {
+      return data.keys().hasAll(['uid', 'email', 'grantedByUid', 'createdAt']) &&
+        data.keys().hasOnly(['uid', 'email', 'grantedByUid', 'createdAt']) &&
+        isValidId(data.uid) && data.uid == adminUid &&
+        data.email is string && data.email.size() >= 3 && data.email.size() <= 160 &&
+        isValidId(data.grantedByUid) && data.grantedByUid == request.auth.uid &&
+        data.createdAt is timestamp && data.createdAt == request.time;
+    }
+
+    function isValidSchoolBackupVault(data, backupId) {
+      return data.keys().hasAll([
+          'id',
+          'payloadJson',
+          'itemCount',
+          'updatedByUid',
+          'updatedByEmail',
+          'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'id',
+          'payloadJson',
+          'itemCount',
+          'updatedByUid',
+          'updatedByEmail',
+          'updatedAt'
+        ]) &&
+        isValidId(data.id) && data.id == backupId &&
+        data.id in ['fees_state', 'academics_state', 'social_state'] &&
+        data.payloadJson is string && data.payloadJson.size() >= 2 && data.payloadJson.size() <= 850000 &&
+        data.itemCount is int && data.itemCount >= 0 &&
+        data.updatedByUid is string && data.updatedByUid.size() <= 128 && data.updatedByUid == request.auth.uid &&
+        data.updatedByEmail is string && data.updatedByEmail.size() >= 3 && data.updatedByEmail.size() <= 160 &&
+        data.updatedAt is timestamp && data.updatedAt == request.time;
+    }
+
+    function isValidUserSocialBackup(data, uid) {
+      return data.keys().hasAll([
+          'ownerUid',
+          'ownerEmail',
+          'friends',
+          'conversationsJson',
+          'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'ownerUid',
+          'ownerEmail',
+          'friends',
+          'conversationsJson',
+          'updatedAt'
+        ]) &&
+        isValidId(data.ownerUid) && data.ownerUid == uid && data.ownerUid == request.auth.uid &&
+        data.ownerEmail is string && data.ownerEmail.size() >= 3 && data.ownerEmail.size() <= 160 &&
+        data.ownerEmail == request.auth.token.email &&
+        data.friends is list && data.friends.size() <= 250 &&
+        (data.friends.size() == 0 || data.friends[0] is map) &&
+        data.conversationsJson is string && data.conversationsJson.size() <= 450000 &&
+        data.updatedAt is timestamp && data.updatedAt == request.time;
+    }
+
+    match /public_site/{siteId} {
+      allow get: if isValidId(siteId) && (siteId == 'overview' || isAdmin());
+      allow list: if isAdmin();
+      allow create: if isValidId(siteId) &&
+        siteId == 'overview' &&
+        isValidPublicSiteOverview(incoming()) &&
+        isAdmin();
+      allow update: if isValidId(siteId) &&
+        siteId == 'overview' &&
+        isValidPublicSiteOverview(incoming()) &&
+        isAdmin() &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'schoolName',
+          'motto',
+          'location',
+          'stats',
+          'homeMediaMeta',
+          'galleryItems',
+          'announcements',
+          'tuitionOverview',
+          'contacts',
+          'classes',
+          'combinations',
+          'updatedByUid',
+          'updatedByEmail',
+          'updatedAt'
+        ]);
+      allow delete: if isValidId(siteId) && isAdmin();
+    }
+
+    match /public_media/{mediaId} {
+      allow get: if isValidId(mediaId) && (existing().visibleToVisitors == true || isAdmin());
+      allow list: if existing().visibleToVisitors == true || isAdmin();
+      allow create: if isValidId(mediaId) &&
+        isValidPublicMediaAsset(incoming(), mediaId) &&
+        isAdmin();
+      allow update: if isValidId(mediaId) &&
+        isValidPublicMediaAsset(incoming(), mediaId) &&
+        isAdmin() &&
+        incoming().id == existing().id &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'kind',
+          'title',
+          'caption',
+          'dataUrl',
+          'visibleToVisitors',
+          'uploadedByUid',
+          'updatedAt'
+        ]);
+      allow delete: if isValidId(mediaId) && isAdmin();
+    }
+
+    match /admins/{adminUid} {
+      allow get: if isValidId(adminUid) && (
+        (isVerifiedEmail() && request.auth.uid == adminUid) || isAdmin()
+      );
+      allow list: if isAdmin();
+      allow create: if isValidId(adminUid) &&
+        isValidAdminUser(incoming(), adminUid) &&
+        isAdmin();
+      allow update: if false;
+      allow delete: if isValidId(adminUid) && isAdmin();
+    }
+
+    match /school_backups/{backupId} {
+      allow get: if isValidId(backupId) && isAdmin();
+      allow list: if isAdmin();
+      allow create: if isValidId(backupId) &&
+        isValidSchoolBackupVault(incoming(), backupId) &&
+        isAdmin();
+      allow update: if isValidId(backupId) &&
+        isValidSchoolBackupVault(incoming(), backupId) &&
+        isAdmin() &&
+        incoming().id == existing().id &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'payloadJson',
+          'itemCount',
+          'updatedByUid',
+          'updatedByEmail',
+          'updatedAt'
+        ]);
+      allow delete: if isValidId(backupId) && isAdmin();
+    }
+
+    match /user_social_backups/{uid} {
+      allow get: if isValidId(uid) && ((isVerifiedEmail() && request.auth.uid == uid) || isAdmin());
+      allow list: if isAdmin();
+      allow create: if isValidId(uid) &&
+        isVerifiedEmail() &&
+        request.auth.uid == uid &&
+        isValidUserSocialBackup(incoming(), uid);
+      allow update: if isValidId(uid) &&
+        isVerifiedEmail() &&
+        request.auth.uid == uid &&
+        isValidUserSocialBackup(incoming(), uid) &&
+        incoming().ownerUid == existing().ownerUid &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'ownerEmail',
+          'friends',
+          'conversationsJson',
+          'updatedAt'
+        ]);
+      allow delete: if isValidId(uid) && ((isVerifiedEmail() && request.auth.uid == uid) || isAdmin());
+    }
+  }
+}

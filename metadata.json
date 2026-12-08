@@ -1,0 +1,6 @@
+{
+  "name": "GS Karuganda",
+  "description": "Official school website and integrated Student Management System for Groupe Scolaire Karuganda, supporting public admissions, announcements, parent portal, and school administration.",
+  "requestFramePermissions": ["camera", "microphone"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
